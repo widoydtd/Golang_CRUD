@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Google Login Test</title>
+  <!-- Library resmi Google yang menampilkan tombol login -->
+  <!-- ?hl=en membuat library Google memakai bahasa Inggris -->
+  <script src="https://accounts.google.com/gsi/client?hl=en" async></script>
+</head>
+<body>
+  <h1>Google Login Test</h1>
+
+  <!-- {{.}} diganti dengan GOOGLE_CLIENT_ID oleh main.go -->
+  <div id="g_id_onload"
+       data-client_id="{{.}}"
+       data-callback="sendToken"
+       data-auto_prompt="false"></div>
+
+  <!-- Tombol login Google muncul di sini -->
+  <!-- data-locale mengatur bahasa teks pada tombol -->
+  <div class="g_id_signin" data-locale="en"></div>
+
+  <pre id="result"></pre>
+
+  <script>
+    // Dipanggil otomatis oleh Google setelah user berhasil login.
+    // Nama fungsi ini harus sama dengan data-callback di atas.
+    // response.credential berisi ID token dari Google.
+    async function sendToken(response) {
+      const res = await fetch("/auth/google", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id_token: response.credential }),
+      });
+
+      // Tampilkan status dan balasan dari API kita.
+      const body = await res.json();
+      document.getElementById("result").textContent =
+        "Status: " + res.status + "\n" + JSON.stringify(body, null, 2);
+    }
+  </script>
+</body>
+</html>
